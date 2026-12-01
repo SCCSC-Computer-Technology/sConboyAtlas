@@ -32,9 +32,6 @@
                          <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Admin" asp-action="Index">Admin Dashboard</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Organization" asp-action="Index">Organizations</a>
-                        </li>
                         }
 
                         @if (User.IsInRole("Instructor"))
@@ -42,9 +39,6 @@
                          <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Instructor" asp-action="Index">Instructor Dashboard</a>
                         </li>
-                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="InstructorClass" asp-action="Index">My Classes</a>
-                         </li>
                         }
                         @if (User.IsInRole("Student"))
                         {

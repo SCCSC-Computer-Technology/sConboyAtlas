@@ -1,0 +1,23 @@
+@model atlasTaskflow.Models.ApplicationUser
+
+@{
+    ViewData["Title"] = "Edit Student";
+    var classroom = ViewBag.Classroom as atlasTaskflow.Models.ClassroomModel;
+}
+
+<h1>Edit Student</h1>
+<p class="text-muted">@classroom?.Name (@classroom?.Code)</p>
+
+<form asp-action="RemoveStudent" method="post" class="edit-form mt-4">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="classroomId" value="@classroom?.Id" />
+    <input type="hidden" name="studentId" value="@Model.Id" />
+    <div class="mb-4">
+        <label class="form-label">Student email</label>
+        <input class="form-control" value="@Model.Email" readonly />
+    </div>
+    <div class="form-actions">
+        <button class="btn btn-danger" type="submit">Remove from Class</button>
+        <a class="btn btn-secondary" asp-action="Details" asp-route-id="@classroom?.Id">Back to Class</a>
+    </div>
+</form>

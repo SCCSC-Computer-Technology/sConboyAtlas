@@ -1,0 +1,10 @@
+.vs/
+**/bin/
+**/obj/
+*.user
+*.suo
+
+# Local development secrets
+**/appsettings.Local.json
+**/secrets.json
+

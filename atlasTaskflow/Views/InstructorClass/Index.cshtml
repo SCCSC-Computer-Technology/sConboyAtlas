@@ -1,32 +1,61 @@
 @model IEnumerable<atlasTaskflow.Models.ClassroomModel>
 
 @{
-    ViewData["Title"] = "My Classes";
+    ViewData["Title"] = "Instructor Dashboard";
+    var instructorName = ViewBag.InstructorName as string;
 }
 
 <div class="d-flex justify-content-between align-items-center mb-4">
-    <h1>My Classes</h1>
+    <div>
+        <h1 class="mb-2">Instructor Dashboard</h1>
+        <p class="text-muted mb-1">Manage your classes, enrolled students, and assignments from one place.</p>
+        @if (!string.IsNullOrWhiteSpace(instructorName))
+        {
+            <p class="welcome-message text-muted mb-0">Welcome back, <span class="instructor-name">@instructorName</span>.</p>
+        }
+    </div>
     <a class="btn btn-primary" asp-action="Create">Create Class</a>
 </div>
 
+<hr class="text-muted my-4">
+
 @if (!Model.Any())
 {
-    <p>You have not created any classes yet.</p>
+    <div class="card">
+        <div class="card-body">
+            <h2 class="h5">No classes yet</h2>
+            <p class="text-muted mb-3">Create your first class to begin enrolling students and assigning work.</p>
+            <a class="btn btn-primary" asp-action="Create">Create Class</a>
+        </div>
+    </div>
 }
 else
 {
-    <div class="row g-3">
-        @foreach (var classroom in Model)
-        {
-            <div class="col-12 col-md-6 col-lg-4">
-                <div class="card h-100">
-                    <div class="card-body">
-                        <h2 class="h5">@classroom.Name</h2>
-                        <p class="text-muted">@classroom.Code</p>
-                        <a class="btn btn-outline-primary" asp-action="Details" asp-route-id="@classroom.Id">Open Class</a>
-                    </div>
-                </div>
-            </div>
-        }
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Class</th>
+                    <th>Course Code</th>
+                    <th>Students</th>
+                    <th>Assignments</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var classroom in Model)
+                {
+                    <tr class="position-relative">
+                        <td>
+                            <a class="stretched-link text-decoration-none text-dark" asp-action="Details" asp-route-id="@classroom.Id">
+                                @classroom.Name
+                            </a>
+                        </td>
+                        <td>@classroom.Code</td>
+                        <td>@classroom.Enrollments.Count</td>
+                        <td>@classroom.Assignments.Count</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
     </div>
 }

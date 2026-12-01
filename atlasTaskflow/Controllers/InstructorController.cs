@@ -22,13 +22,7 @@ namespace atlasTaskflow.Controllers
         // GET: InstructorController
         public async Task<IActionResult> Index()
         {
-            // load the instructor's courses for the page
-            var courses = await _context.Courses
-                .AsNoTracking()
-                .OrderBy(course => course.Name)
-                .ToListAsync();
-
-            return View(courses);
+            return RedirectToAction("Index", "InstructorClass");
         }
 
         // create section ______________________________________________________________

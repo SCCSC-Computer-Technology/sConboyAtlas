@@ -1,0 +1,26 @@
+@model atlasTaskflow.Models.OrganizationModel
+
+@{
+    ViewData["Title"] = "Edit Organization";
+}
+
+<h1>Edit Organization</h1>
+
+<form asp-action="Edit" asp-route-id="@Model.Id" method="post" class="mt-4 edit-form">
+    @Html.AntiForgeryToken()
+    <input asp-for="Id" type="hidden" />
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+    <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Update Organization</button>
+        <button class="btn btn-danger" type="submit" formaction="@Url.Action("Delete", "Organization", new { id = Model.Id })">Delete Organization</button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

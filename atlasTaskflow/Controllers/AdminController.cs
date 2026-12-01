@@ -25,6 +25,11 @@ namespace atlasTaskflow.Controllers
         // index section _______________________________________________________________
         public async Task<IActionResult> Index()
         {
+            ViewBag.Organizations = await _context.Organizations
+                .AsNoTracking()
+                .OrderBy(organization => organization.Name)
+                .ToListAsync();
+
             // load instructors with their organizations for the admin page
             var instructors = await _context.Instructors
                 .AsNoTracking()
@@ -132,6 +137,23 @@ namespace atlasTaskflow.Controllers
             if (instructor == null)
             {
                 return NotFound();
+            }
+
+            var classCount = await _context.Classrooms
+                .CountAsync(x => x.InstructorId == instructor.Id);
+            var studentCount = await _context.Enrollments
+                .Where(x => x.Classroom!.InstructorId == instructor.Id)
+                .Select(x => x.StudentId)
+                .Distinct()
+                .CountAsync();
+
+            if (classCount > 0 || studentCount > 0)
+            {
+                ViewBag.Organizations = GetOrganizationOptions();
+                ViewBag.DeleteBlocked = true;
+                ViewBag.DeleteBlockedMessage =
+                    $"This instructor cannot be deleted yet. Resolve {classCount} class(es) and {studentCount} enrolled student(s) first.";
+                return View("Edit", instructor);
             }
 
             _context.Instructors.Remove(instructor);

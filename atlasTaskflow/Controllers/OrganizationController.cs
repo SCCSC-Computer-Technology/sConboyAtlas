@@ -47,7 +47,38 @@ namespace atlasTaskflow.Controllers
             _context.Organizations.Add(organization);
             await _context.SaveChangesAsync();
 
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction("Index", "Admin");
+        }
+
+        public async Task<IActionResult> Edit(int id)
+        {
+            var organization = await _context.Organizations.FindAsync(id);
+            return organization == null ? NotFound() : View(organization);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, OrganizationModel organization)
+        {
+            if (id != organization.Id)
+            {
+                return BadRequest();
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return View(organization);
+            }
+
+            var savedOrganization = await _context.Organizations.FindAsync(id);
+            if (savedOrganization == null)
+            {
+                return NotFound();
+            }
+
+            savedOrganization.Name = organization.Name;
+            await _context.SaveChangesAsync();
+            return RedirectToAction("Index", "Admin");
         }
 
         [HttpPost]
@@ -65,7 +96,7 @@ namespace atlasTaskflow.Controllers
             _context.Organizations.Remove(organization);
             await _context.SaveChangesAsync();
 
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction("Index", "Admin");
         }
     }
 }

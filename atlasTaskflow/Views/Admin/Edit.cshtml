@@ -3,9 +3,11 @@
 
 @{
     ViewData["Title"] = "Edit Instructor";
+    var deleteBlocked = ViewBag.DeleteBlocked as bool? == true;
+    var deleteBlockedMessage = ViewBag.DeleteBlockedMessage as string;
 }
 
-<h1>Create Instructor</h1>
+<h1>Edit Instructor</h1>
 
 @* copy / paste from create page. need to add value attributes. *@
 
@@ -47,11 +49,39 @@
     </div>
 
     @* submit button *@
-    <button type="submit" class="btn btn-primary btn-lg px-5">
-      Update Details
-    </button>
-
-    <a class="btn btn-danger btn-lg" href="/Admin/Delete/@(Model.Id)">Delete Instructor</a>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Update Details</button>
+      <a class="btn btn-danger" href="/Admin/Delete/@(Model.Id)">Delete Instructor</a>
+    </div>
   </form>
 </div>
+
+@if (deleteBlocked)
+{
+    <div class="modal fade" id="deleteBlockedModal" tabindex="-1" aria-labelledby="deleteBlockedTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title h5" id="deleteBlockedTitle">Instructor cannot be deleted</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-0">@deleteBlockedMessage</p>
+                    <p class="text-muted small mt-3 mb-0">Remove the students from the instructor's classes and resolve those classes before trying again.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Understood</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @section Scripts {
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                bootstrap.Modal.getOrCreateInstance(document.getElementById("deleteBlockedModal")).show();
+            });
+        </script>
+    }
+}
 

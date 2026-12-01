@@ -33,6 +33,9 @@
     --bs-secondary: #77736C;
     --bs-secondary-rgb: 119, 115, 108;
     --bs-focus-ring-color: rgba(169, 155, 130, 0.28);
+    --site-space: 1.5rem;
+    --site-radius: 0.75rem;
+    --site-control-height: 2.75rem;
 }
 
 html {
@@ -81,6 +84,11 @@ html {
     transform: translateY(-2px);
 }
 
+/* The same light highlight used when a task row is hovered. */
+.task-hover {
+    background-color: rgba(192, 177, 151, 0.14) !important;
+}
+
 .calendar-dot {
     background-color: var(--lux-accent);
     border-radius: 50%;
@@ -100,6 +108,53 @@ body {
     font-weight: 400;
     line-height: 1.65;
     letter-spacing: 0.01em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.privacy-easter-egg {
+    filter: blur(0.4rem);
+    max-width: 48rem;
+    opacity: 0.72;
+    transition: filter 500ms ease, opacity 500ms ease;
+}
+
+.privacy-easter-egg:hover,
+.privacy-easter-egg:focus {
+    filter: blur(0);
+    opacity: 1;
+}
+
+/* Shared page rhythm and type scale */
+.container {
+    max-width: 1200px;
+}
+
+h1, .h1 {
+    font-size: clamp(1.8rem, 2.6vw, 2.35rem);
+    margin-bottom: 1.25rem;
+}
+
+h2, .h2 {
+    font-size: clamp(1.4rem, 2vw, 1.75rem);
+    margin-bottom: 1rem;
+}
+
+h3, .h3 {
+    font-size: 1.25rem;
+    margin-bottom: 0.85rem;
+}
+
+h4, .h4 {
+    font-size: 1.1rem;
+}
+
+h5, .h5, h6, .h6 {
+    font-size: 1rem;
+}
+
+p {
+    margin-bottom: 1rem;
 }
 
 h1,
@@ -149,6 +204,15 @@ a {
 
 .text-white {
     color: var(--lux-text) !important;
+}
+
+.instructor-name {
+    color: var(--lux-text);
+    font-weight: 500;
+}
+
+.welcome-message {
+    font-size: 1rem;
 }
 
 .bg-white,
@@ -397,6 +461,11 @@ section {
     color: var(--lux-text);
 }
 
+/* Dashboard sections use compact app spacing, not landing-page spacing. */
+.page-section {
+    padding-block: 0;
+}
+
 .icon-feature {
     color: var(--lux-accent);
     font-size: 2.5rem;
@@ -420,8 +489,28 @@ section {
 }
 
 .card {
-    border-radius: 0.9rem !important;
+    border-radius: var(--site-radius) !important;
     box-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.14);
+}
+
+.card-body {
+    padding: var(--site-space);
+}
+
+.edit-form {
+    max-width: 600px;
+}
+
+.form-actions {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.5rem;
+}
+
+.form-actions .btn {
+    min-width: 8.5rem;
 }
 
 .card-header,
@@ -473,6 +562,9 @@ section {
     background-color: #292A2C;
     border-color: rgba(214, 210, 202, 0.18);
     border-radius: 0.5rem;
+    font-size: 1rem;
+    min-height: var(--site-control-height);
+    padding: 0.65rem 0.8rem;
 }
 
     .form-control::placeholder {
@@ -500,6 +592,12 @@ section {
     border-color: #77736C;
 }
 
+.form-label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 0.45rem;
+}
+
     .form-check-input:checked {
         background-color: var(--lux-accent);
         border-color: var(--lux-accent);
@@ -511,8 +609,26 @@ section {
     }
 
 .btn {
+    align-items: center;
     border-radius: 0.5rem;
+    display: inline-flex;
     font-weight: 500;
+    justify-content: center;
+    line-height: 1.25;
+    min-height: var(--site-control-height);
+    padding: 0.65rem 1rem;
+    white-space: nowrap;
+}
+
+.btn-sm {
+    font-size: 0.875rem;
+    min-height: 2.25rem;
+    padding: 0.5rem 0.8rem;
+}
+
+.btn-lg {
+    min-height: 3.1rem;
+    padding: 0.8rem 1.25rem;
 }
 
 .btn-primary {
@@ -606,9 +722,14 @@ section {
 
 .footer {
     flex-shrink: 0;
+    position: static;
+    width: auto;
+    white-space: normal;
     color: var(--lux-text-muted) !important;
     background-color: var(--lux-surface);
     border-color: var(--lux-border) !important;
+    line-height: 1.5;
+    padding-block: 1.25rem;
 }
 
     .footer a {

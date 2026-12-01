@@ -30,8 +30,12 @@ namespace atlasTaskflow.Controllers
                 return View("MissingInstructor");
             }
 
+            ViewBag.InstructorName = $"{instructor.FirstName} {instructor.LastName}".Trim();
+
             var classrooms = await _context.Classrooms
                 .AsNoTracking()
+                .Include(x => x.Enrollments)
+                .Include(x => x.Assignments)
                 .Where(x => x.InstructorId == instructor.Id)
                 .OrderBy(x => x.Name)
                 .ToListAsync();
@@ -95,6 +99,8 @@ namespace atlasTaskflow.Controllers
             {
                 return NotFound();
             }
+
+            ViewBag.InstructorName = $"{instructor.FirstName} {instructor.LastName}".Trim();
 
             var enrollments = await _context.Enrollments
                 .Where(x => x.ClassroomId == id)
@@ -161,6 +167,66 @@ namespace atlasTaskflow.Controllers
             return RedirectToAction(nameof(Details), new { id = classroomId });
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RemoveStudent(int classroomId, string studentId)
+        {
+            var instructor = await GetInstructorAsync();
+            if (instructor == null)
+            {
+                return View("MissingInstructor");
+            }
+
+            var classroom = await _context.Classrooms
+                .FirstOrDefaultAsync(x => x.Id == classroomId && x.InstructorId == instructor.Id);
+            if (classroom == null)
+            {
+                return NotFound();
+            }
+
+            var enrollment = await _context.Enrollments
+                .FirstOrDefaultAsync(x => x.ClassroomId == classroomId && x.StudentId == studentId);
+            if (enrollment != null)
+            {
+                _context.Enrollments.Remove(enrollment);
+
+                var assignmentIds = await _context.Assignments
+                    .Where(x => x.ClassroomId == classroomId)
+                    .Select(x => x.Id)
+                    .ToListAsync();
+                var studentAssignments = await _context.StudentAssignments
+                    .Where(x => x.StudentId == studentId && assignmentIds.Contains(x.AssignmentId))
+                    .ToListAsync();
+                _context.StudentAssignments.RemoveRange(studentAssignments);
+                await _context.SaveChangesAsync();
+            }
+
+            return RedirectToAction(nameof(Details), new { id = classroomId });
+        }
+
+        public async Task<IActionResult> EditStudent(int classroomId, string studentId)
+        {
+            var instructor = await GetInstructorAsync();
+            if (instructor == null)
+            {
+                return View("MissingInstructor");
+            }
+
+            var classroom = await _context.Classrooms
+                .FirstOrDefaultAsync(x => x.Id == classroomId && x.InstructorId == instructor.Id);
+            var student = await _userManager.Users
+                .FirstOrDefaultAsync(x => x.Id == studentId && x.UserType == "Student");
+
+            if (classroom == null || student == null ||
+                !await _context.Enrollments.AnyAsync(x => x.ClassroomId == classroomId && x.StudentId == studentId))
+            {
+                return NotFound();
+            }
+
+            ViewBag.Classroom = classroom;
+            return View(student);
+        }
+
         public async Task<IActionResult> CreateAssignment(int id)
         {
             var instructor = await GetInstructorAsync();
@@ -179,6 +245,86 @@ namespace atlasTaskflow.Controllers
 
             ViewBag.Classroom = classroom;
             return View(new AssignmentModel { ClassroomId = id, DueDate = DateTime.Today });
+        }
+
+        public async Task<IActionResult> EditAssignment(int id)
+        {
+            var instructor = await GetInstructorAsync();
+            if (instructor == null)
+            {
+                return View("MissingInstructor");
+            }
+
+            var assignment = await _context.Assignments
+                .Include(x => x.Classroom)
+                .FirstOrDefaultAsync(x => x.Id == id && x.Classroom!.InstructorId == instructor.Id);
+            if (assignment == null)
+            {
+                return NotFound();
+            }
+
+            ViewBag.Classroom = assignment.Classroom;
+            return View(assignment);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EditAssignment(AssignmentModel assignment)
+        {
+            var instructor = await GetInstructorAsync();
+            if (instructor == null)
+            {
+                return View("MissingInstructor");
+            }
+
+            var savedAssignment = await _context.Assignments
+                .Include(x => x.Classroom)
+                .FirstOrDefaultAsync(x => x.Id == assignment.Id && x.Classroom!.InstructorId == instructor.Id);
+            if (savedAssignment == null)
+            {
+                return NotFound();
+            }
+
+            if (!ModelState.IsValid)
+            {
+                ViewBag.Classroom = savedAssignment.Classroom;
+                return View(assignment);
+            }
+
+            savedAssignment.Name = assignment.Name;
+            savedAssignment.Description = assignment.Description;
+            savedAssignment.DueDate = assignment.DueDate;
+            await _context.SaveChangesAsync();
+
+            return RedirectToAction(nameof(Details), new { id = savedAssignment.ClassroomId });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteAssignment(int id)
+        {
+            var instructor = await GetInstructorAsync();
+            if (instructor == null)
+            {
+                return View("MissingInstructor");
+            }
+
+            var assignment = await _context.Assignments
+                .Include(x => x.Classroom)
+                .FirstOrDefaultAsync(x => x.Id == id && x.Classroom!.InstructorId == instructor.Id);
+            if (assignment == null)
+            {
+                return NotFound();
+            }
+
+            var studentAssignments = await _context.StudentAssignments
+                .Where(x => x.AssignmentId == id)
+                .ToListAsync();
+            _context.StudentAssignments.RemoveRange(studentAssignments);
+            _context.Assignments.Remove(assignment);
+            await _context.SaveChangesAsync();
+
+            return RedirectToAction(nameof(Details), new { id = assignment.ClassroomId });
         }
 
         [HttpPost]

@@ -17,7 +17,7 @@ namespace atlasTaskflow.Controllers
             _context = context;
         }
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string? month)
         {
             // load personal tasks and class assignments together
             var studentId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -36,7 +36,16 @@ namespace atlasTaskflow.Controllers
                 .ToListAsync();
 
             ViewBag.Assignments = assignments;
+            ViewBag.CalendarMonth = ParseMonth(month);
             return View(tasks);
+        }
+
+        private static DateTime ParseMonth(string? value)
+        {
+            return DateTime.TryParseExact(value, "yyyy-MM", null,
+                System.Globalization.DateTimeStyles.None, out var parsed)
+                ? new DateTime(parsed.Year, parsed.Month, 1)
+                : new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
         }
 
         public IActionResult Create()

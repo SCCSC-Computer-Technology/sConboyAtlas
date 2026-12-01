@@ -17,20 +17,30 @@ namespace atlasTaskflow.Controllers
             _context = context;
         }
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string? month)
         {
             // collect the student's dashboard information
             var studentId = GetStudentId();
             var tasks = await GetTasks(studentId);
             var assignments = await GetAssignments(studentId);
             var classes = await GetClasses(studentId);
+            var calendarMonth = ParseMonth(month);
 
             ViewData["TaskCount"] = await _context.Tasks.CountAsync(x => x.StudentId == studentId);
             ViewBag.Tasks = tasks;
             ViewBag.Assignments = assignments;
             ViewBag.CalendarDueDates = await GetCalendarDates(studentId);
+            ViewBag.CalendarMonth = calendarMonth;
 
             return View(classes);
+        }
+
+        private static DateTime ParseMonth(string? value)
+        {
+            return DateTime.TryParseExact(value, "yyyy-MM", null,
+                System.Globalization.DateTimeStyles.None, out var parsed)
+                ? new DateTime(parsed.Year, parsed.Month, 1)
+                : new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
         }
 
         public async Task<IActionResult> Class(int id)

@@ -54,7 +54,7 @@ namespace atlasTaskflow
 
             var app = builder.Build();
 
-            // Apply migrations and initialize admin
+            // Create/update the local database and seed only the administrator.
             await SeedAdminAsync(app.Services);
 
             // HTTP request pipeline
@@ -103,108 +103,79 @@ namespace atlasTaskflow
             // Apply existing migrations
             await dbContext.Database.MigrateAsync();
 
-            // Ensure roles exist
-            string[] roles = { "Admin", "Instructor", "Student" };
-
-            foreach (var role in roles)
+            if (!await roleManager.RoleExistsAsync("Admin"))
             {
-                if (!await roleManager.RoleExistsAsync(role))
+                var result = await roleManager.CreateAsync(new IdentityRole("Admin"));
+                if (!result.Succeeded)
                 {
-                    var result = await roleManager.CreateAsync(
-                        new IdentityRole(role));
-
-                    if (!result.Succeeded)
-                    {
-                        throw new InvalidOperationException(
-                            $"Unable to create role {role}: " +
-                            string.Join("; ", result.Errors.Select(
-                                error => error.Description)));
-                    }
+                    throw new InvalidOperationException(
+                        "Unable to create Admin role: " +
+                        string.Join("; ", result.Errors.Select(error => error.Description)));
                 }
             }
 
-            // Demonstration admin account
-            const string email = "admin@admin.com";
+            var admin = await EnsureUserAsync(userManager, "admin@admin.com", "Admin");
+            await EnsureRoleAsync(userManager, admin, "Admin");
+        }
+
+        private static async Task<ApplicationUser> EnsureUserAsync(
+            UserManager<ApplicationUser> userManager,
+            string email,
+            string userType)
+        {
             const string password = "Abc_123";
+            var user = await userManager.FindByEmailAsync(email);
 
-            var admin = await userManager.FindByEmailAsync(email);
-
-            if (admin is null)
+            if (user is null)
             {
-                admin = new ApplicationUser
+                user = new ApplicationUser
                 {
                     UserName = email,
                     Email = email,
                     EmailConfirmed = true,
-                    UserType = "Admin"
+                    UserType = userType,
                 };
 
-                var createResult = await userManager.CreateAsync(
-                    admin, password);
-
-                if (!createResult.Succeeded)
-                {
-                    throw new InvalidOperationException(
-                        "Unable to create admin: " +
-                        string.Join("; ", createResult.Errors.Select(
-                            error => error.Description)));
-                }
+                var createResult = await userManager.CreateAsync(user, password);
+                EnsureSucceeded(createResult, $"Unable to create {email}");
             }
             else
             {
-                admin.UserName = email;
-                admin.Email = email;
-                admin.EmailConfirmed = true;
-                admin.UserType = "Admin";
+                user.UserName = email;
+                user.Email = email;
+                user.EmailConfirmed = true;
+                user.UserType = userType;
+                EnsureSucceeded(await userManager.UpdateAsync(user), $"Unable to update {email}");
 
-                var updateResult = await userManager.UpdateAsync(admin);
-
-                if (!updateResult.Succeeded)
-                {
-                    throw new InvalidOperationException(
-                        "Unable to update admin: " +
-                        string.Join("; ", updateResult.Errors.Select(
-                            error => error.Description)));
-                }
-
-                // Reset demonstration password
-                if (await userManager.HasPasswordAsync(admin))
-                {
-                    var removeResult =
-                        await userManager.RemovePasswordAsync(admin);
-
-                    if (!removeResult.Succeeded)
-                    {
-                        throw new InvalidOperationException(
-                            "Unable to remove admin password.");
-                    }
-                }
-
-                var passwordResult =
-                    await userManager.AddPasswordAsync(admin, password);
-
-                if (!passwordResult.Succeeded)
-                {
-                    throw new InvalidOperationException(
-                        "Unable to reset admin password: " +
-                        string.Join("; ", passwordResult.Errors.Select(
-                            error => error.Description)));
-                }
+                var resetToken = await userManager.GeneratePasswordResetTokenAsync(user);
+                EnsureSucceeded(
+                    await userManager.ResetPasswordAsync(user, resetToken, password),
+                    $"Unable to reset password for {email}");
             }
 
-            // Ensure admin belongs to Admin role
-            if (!await userManager.IsInRoleAsync(admin, "Admin"))
-            {
-                var roleResult =
-                    await userManager.AddToRoleAsync(admin, "Admin");
+            return user;
+        }
 
-                if (!roleResult.Succeeded)
-                {
-                    throw new InvalidOperationException(
-                        "Unable to assign Admin role: " +
-                        string.Join("; ", roleResult.Errors.Select(
-                            error => error.Description)));
-                }
+        private static async Task EnsureRoleAsync(
+            UserManager<ApplicationUser> userManager,
+            ApplicationUser user,
+            string role)
+        {
+            if (!await userManager.IsInRoleAsync(user, role))
+            {
+                EnsureSucceeded(
+                    await userManager.AddToRoleAsync(user, role),
+                    $"Unable to assign {role} role to {user.Email}");
+            }
+        }
+
+        private static void EnsureSucceeded(IdentityResult result, string message)
+        {
+            if (!result.Succeeded)
+            {
+                throw new InvalidOperationException(
+                    $"{message}: " +
+                    string.Join("; ", result.Errors.Select(error => error.Description)));
             }
         }
     }

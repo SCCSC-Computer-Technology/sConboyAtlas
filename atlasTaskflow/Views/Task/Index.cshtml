@@ -5,9 +5,12 @@
     var assignments = ViewBag.Assignments as IEnumerable<atlasTaskflow.Models.StudentAssignmentModel> ?? Enumerable.Empty<atlasTaskflow.Models.StudentAssignmentModel>();
     var tasks = Model.ToList();
     var dueDates = tasks.Select(x => x.DueDate.Date).Concat(assignments.Where(x => x.Assignment != null).Select(x => x.Assignment!.DueDate.Date)).ToHashSet();
-    var month = DateTime.Today;
+    var month = ViewBag.CalendarMonth is DateTime selectedMonth ? selectedMonth : new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+    var previousMonth = month.AddMonths(-1);
+    var nextMonth = month.AddMonths(1);
     var firstDay = new DateTime(month.Year, month.Month, 1);
     var daysInMonth = DateTime.DaysInMonth(month.Year, month.Month);
+    var dueDateValues = dueDates.Select(x => x.ToString("yyyy-MM-dd")).ToArray();
 }
 
 <div class="d-flex justify-content-between align-items-center mb-4">
@@ -36,7 +39,7 @@
                             <h4 class="h5 @(studentAssignment.IsComplete ? "text-decoration-line-through text-muted" : "")">@studentAssignment.Assignment?.Name</h4>
                             <p class="text-muted mb-2">@studentAssignment.Assignment?.Description</p>
                             <p class="mb-3">Due: @studentAssignment.Assignment?.DueDate.ToShortDateString()</p>
-                            <form asp-action="ToggleAssignmentComplete" method="post">
+                            <form asp-action="ToggleAssignmentComplete" method="post" data-async-completion>
                                 <input type="hidden" name="id" value="@studentAssignment.Id" />
                                 <button class="btn btn-sm @(studentAssignment.IsComplete ? "btn-outline-secondary" : "btn-success")" type="submit">
                                     @(studentAssignment.IsComplete ? "Mark Incomplete" : "Mark Complete")
@@ -60,7 +63,7 @@
                             <p class="text-muted mb-2">@task.Description</p>
                             <p class="mb-3">Due: @task.DueDate.ToShortDateString()</p>
                             <div class="d-flex gap-2">
-                                <form asp-action="ToggleComplete" method="post">
+                                <form asp-action="ToggleComplete" method="post" data-async-completion>
                                     <input type="hidden" name="id" value="@task.Id" />
                                     <button class="btn btn-sm @(task.IsComplete ? "btn-outline-secondary" : "btn-success")" type="submit">
                                         @(task.IsComplete ? "Mark Incomplete" : "Mark Complete")
@@ -81,8 +84,12 @@
     <div class="col-12 col-lg-5">
         <div class="card">
             <div class="card-body">
-                <h2 class="h4">@month.ToString("MMMM yyyy")</h2>
-                <div class="calendar-grid mt-4">
+                <div class="d-flex justify-content-between align-items-center" data-calendar data-month="@month.ToString("yyyy-MM")" data-due-dates='@Html.Raw(System.Text.Json.JsonSerializer.Serialize(dueDateValues))'>
+                    <button class="btn btn-sm btn-outline-secondary" type="button" data-calendar-nav="previous" aria-label="Previous month">&lsaquo;</button>
+                    <h2 class="h4 mb-0" data-calendar-title>@month.ToString("MMMM yyyy")</h2>
+                    <button class="btn btn-sm btn-outline-secondary" type="button" data-calendar-nav="next" aria-label="Next month">&rsaquo;</button>
+                </div>
+                <div class="calendar-grid mt-4" data-calendar-grid>
                     @foreach (var dayName in new[] { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" })
                     {
                         <div class="calendar-heading">@dayName</div>

@@ -5,9 +5,12 @@
     var tasks = ViewBag.Tasks as IEnumerable<atlasTaskflow.Models.TaskModel> ?? Enumerable.Empty<atlasTaskflow.Models.TaskModel>();
     var assignments = ViewBag.Assignments as IEnumerable<atlasTaskflow.Models.StudentAssignmentModel> ?? Enumerable.Empty<atlasTaskflow.Models.StudentAssignmentModel>();
     var dueDates = ViewBag.CalendarDueDates as HashSet<DateTime> ?? new HashSet<DateTime>();
-    var month = DateTime.Today;
+    var month = ViewBag.CalendarMonth is DateTime selectedMonth ? selectedMonth : new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+    var previousMonth = month.AddMonths(-1);
+    var nextMonth = month.AddMonths(1);
     var firstDay = new DateTime(month.Year, month.Month, 1);
     var daysInMonth = DateTime.DaysInMonth(month.Year, month.Month);
+    var dueDateValues = dueDates.Select(x => x.ToString("yyyy-MM-dd")).ToArray();
 }
 
 <h1>Student Dashboard</h1>
@@ -17,8 +20,12 @@
     <div class="col-12 col-lg-5 order-lg-2">
         <div class="card h-100">
             <div class="card-body">
-                <h2 class="h4">@month.ToString("MMMM yyyy")</h2>
-                <div class="calendar-grid mt-4">
+                <div class="d-flex justify-content-between align-items-center" data-calendar data-month="@month.ToString("yyyy-MM")" data-due-dates='@Html.Raw(System.Text.Json.JsonSerializer.Serialize(dueDateValues))'>
+                    <button class="btn btn-sm btn-outline-secondary" type="button" data-calendar-nav="previous" aria-label="Previous month">&lsaquo;</button>
+                    <h2 class="h4 mb-0" data-calendar-title>@month.ToString("MMMM yyyy")</h2>
+                    <button class="btn btn-sm btn-outline-secondary" type="button" data-calendar-nav="next" aria-label="Next month">&rsaquo;</button>
+                </div>
+                <div class="calendar-grid mt-4" data-calendar-grid>
                     @foreach (var dayName in new[] { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" })
                     {
                         <div class="calendar-heading">@dayName</div>
@@ -69,7 +76,7 @@
                             <td>@assignment.Assignment?.Classroom?.Name</td>
                             <td data-task-status>@(assignment.IsComplete ? "Complete" : "Open")</td>
                             <td>
-                                <form asp-controller="Task" asp-action="ToggleAssignmentComplete" method="post">
+                                <form asp-controller="Task" asp-action="ToggleAssignmentComplete" method="post" data-async-completion>
                                     <input type="hidden" name="id" value="@assignment.Id" />
                                     <input class="task-complete-checkbox" type="checkbox" @(assignment.IsComplete ? "checked" : "") data-completion-toggle aria-label="Mark assignment complete" />
                                 </form>
@@ -84,7 +91,7 @@
                             <td>Personal</td>
                             <td data-task-status>@(task.IsComplete ? "Complete" : "Open")</td>
                             <td>
-                                <form asp-controller="Task" asp-action="ToggleComplete" method="post">
+                                <form asp-controller="Task" asp-action="ToggleComplete" method="post" data-async-completion>
                                     <input type="hidden" name="id" value="@task.Id" />
                                     <input class="task-complete-checkbox" type="checkbox" @(task.IsComplete ? "checked" : "") data-completion-toggle aria-label="Mark task complete" />
                                 </form>
