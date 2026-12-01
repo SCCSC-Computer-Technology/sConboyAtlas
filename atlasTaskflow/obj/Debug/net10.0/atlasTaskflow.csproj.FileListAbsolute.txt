@@ -578,8 +578,6 @@ C:\Users\Shawn\Documents\sConboyAtlas\atlasTaskflow\obj\Debug\net10.0\compressed
 C:\Users\Shawn\Documents\sConboyAtlas\atlasTaskflow\obj\Debug\net10.0\compressed\iwfd43rzrk-{0}-muycvpuwrr-muycvpuwrr.gz
 C:\Users\Shawn\Documents\sConboyAtlas\atlasTaskflow\obj\Debug\net10.0\compressed\nsp7ar97az-{0}-87fc7y1x7t-87fc7y1x7t.gz
 C:\Users\Shawn\Documents\sConboyAtlas\atlasTaskflow\obj\Debug\net10.0\compressed\08861r8969-{0}-mlv21k5csn-mlv21k5csn.gz
-C:\Users\Shawn\Documents\sConboyAtlas\atlasTaskflow\obj\Debug\net10.0\compressed\naz9zud6yu-{0}-amad4k9okt-amad4k9okt.gz
-C:\Users\Shawn\Documents\sConboyAtlas\atlasTaskflow\obj\Debug\net10.0\compressed\t8ezkm9esv-{0}-amad4k9okt-amad4k9okt.gz
 C:\Users\Shawn\Documents\sConboyAtlas\atlasTaskflow\obj\Debug\net10.0\staticwebassets.build.json
 C:\Users\Shawn\Documents\sConboyAtlas\atlasTaskflow\obj\Debug\net10.0\staticwebassets.build.json.cache
 C:\Users\Shawn\Documents\sConboyAtlas\atlasTaskflow\obj\Debug\net10.0\staticwebassets.development.json
@@ -594,4 +592,6 @@ C:\Users\Shawn\Documents\sConboyAtlas\atlasTaskflow\obj\Debug\net10.0\ref\atlasT
 C:\Users\Shawn\Documents\sConboyAtlas\atlasTaskflow\bin\Debug\net10.0\atlasTaskflow.exe
 C:\Users\Shawn\Documents\sConboyAtlas\atlasTaskflow\bin\Debug\net10.0\dotnet-tools.json
 C:\Users\Shawn\Documents\sConboyAtlas\atlasTaskflow\obj\Debug\net10.0\compressed\nmpqz7vytv-{0}-bnjuux2ncx-bnjuux2ncx.gz
-C:\Users\Shawn\Documents\sConboyAtlas\atlasTaskflow\obj\Debug\net10.0\compressed\gs8aj2umrl-{0}-0d1n7s4po4-0d1n7s4po4.gz
+C:\Users\Shawn\Documents\sConboyAtlas\atlasTaskflow\obj\Debug\net10.0\compressed\gs8aj2umrl-{0}-lmgw04i434-lmgw04i434.gz
+C:\Users\Shawn\Documents\sConboyAtlas\atlasTaskflow\obj\Debug\net10.0\compressed\naz9zud6yu-{0}-pe48kw5iu9-pe48kw5iu9.gz
+C:\Users\Shawn\Documents\sConboyAtlas\atlasTaskflow\obj\Debug\net10.0\compressed\t8ezkm9esv-{0}-pe48kw5iu9-pe48kw5iu9.gz

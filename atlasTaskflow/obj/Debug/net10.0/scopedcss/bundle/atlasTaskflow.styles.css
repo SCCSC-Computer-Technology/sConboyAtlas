@@ -41,9 +41,9 @@ button.accept-policy[b-gav5jpa9se] {
 }
 
 .footer[b-gav5jpa9se] {
-  position: absolute;
-  bottom: 0;
-  width: 100%;
-  white-space: nowrap;
-  line-height: 60px;
+  flex-shrink: 0;
+  position: static;
+  width: auto;
+  white-space: normal;
+  line-height: 1.5;
 }
