@@ -15,7 +15,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("atlasTaskflow")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+af18d14bd3656cbc346878d3da539d83fe26a1ac")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+0e3d1c25c34c9e3e4e14d5eaaf0246c69d685a30")]
 [assembly: System.Reflection.AssemblyProductAttribute("atlasTaskflow")]
 [assembly: System.Reflection.AssemblyTitleAttribute("atlasTaskflow")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
